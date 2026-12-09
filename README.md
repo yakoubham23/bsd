@@ -1,0 +1,118 @@
+# CryptoBox — M2 Bioinformatique (BSD)
+
+Binôme **bio devs** (groupe 51) : Yakoub Hamraras et Abdennour Zeghib.
+
+Outil en ligne de commande regroupant les trois briques du module *Bio et Sécurisation des Données* :
+
+- **Brique 1 (TP 1)** : César (chiffrement, déchiffrement, force brute), substitution monoalphabétique, transposition par colonnes.
+- **Brique 2 (TP 2)** : Vigenère (chiffrement, déchiffrement, cassage par analyse fréquentielle et estimation de longueur par indice de coïncidence).
+- **Brique 3 (TP 3)** : RSA jouet codé à la main (sans bibliothèque RSA ni `pow(m, e, n)`) et empreintes SHA-256 via `hashlib`.
+
+## Structure du dépôt
+
+```text
+bsd/
+├── cryptobox.py                # Menu interactif en terminal
+├── cryptobox/
+│   ├── __init__.py
+│   ├── classiques.py           # César, substitution, transposition par colonnes
+│   ├── vigenere.py             # Vigenère et cassage statistique
+│   ├── rsa_jouet.py            # RSA jouet (arithmétique manuelle) et factorisation
+│   └── sha256_utils.py         # Empreintes SHA-256 (texte, fichier, comparaison, force brute)
+└── tests/
+    └── test_cryptobox.py       # Suite de tests unitaires (unittest)
+```
+
+## Lancer l'outil et les tests
+
+Aucun paquet externe n'est requis (Python 3.10+ et bibliothèque standard uniquement).
+
+Lancer le menu interactif :
+
+```bash
+python cryptobox.py
+```
+
+Exécuter la suite complète de tests (exemples de cours et challenges) :
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Fonctionnement des algorithmes
+
+### Brique 1 — Chiffrements classiques (`cryptobox/classiques.py`)
+
+Les entrées sont normalisées en majuscules `A–Z` (indices `0..25`).
+
+- **César** : `cesar_chiffrer` applique `C = (M + k) mod 26` ; `cesar_force_brute` parcourt les 25 décalages `k = 1..25`.
+- **Substitution** : une clé de 26 lettres distinctes associe chaque lettre d'indice `i` à `cle[i]`. `generer_cle_substitution` mélange `A–Z` avec `random.shuffle`.
+- **Transposition par colonnes** : le message est complété par des `X` pour obtenir un multiple de `len(mot_cle)`, écrit ligne par ligne, puis lu colonne par colonne dans l'ordre alphabétique des lettres du mot-clé. Le déchiffrement remplit la grille dans cet ordre et relit par lignes.
+
+### Brique 2 — Vigenère (`cryptobox/vigenere.py`)
+
+- **Chiffrement / déchiffrement** : seuls les caractères `A–Z` sont transformés avec le décalage de la lettre courante de la clé ; les espaces, chiffres et signes de ponctuation sont conservés sans faire avancer l'indice dans la clé.
+- **Cassage** : `estimer_longueur_cle` découpe le texte en colonnes et calcule l'indice de coïncidence moyen pour chaque longueur candidate ; `casser_vigenere_longueur` ajuste chaque colonne par test du chi-carré contre les fréquences du français.
+
+### Brique 3A — RSA jouet (`cryptobox/rsa_jouet.py`)
+
+Implémentation manuelle sans `pow(m, e, n)` ni bibliothèque cryptographique :
+
+1. **Vérification de `e` (`verifier_e`)** : vérifie `1 < e < phi` et qu'aucun entier de `2` à `e` ne divise à la fois `e` et `phi`.
+2. **Calcul de `d` (`trouver_d`)** : teste `d = 1, 2, 3...` jusqu'à obtenir `(e * d) % phi == 1`.
+3. **Exponentiation modulaire (`puissance_mod`)** : initialise `r = 1` puis répète `exposant` fois `r = (r * base) % n`.
+4. **Chiffrement / déchiffrement de mots** : chaque lettre (`A = 0 ... Z = 25`) est chiffrée individuellement (`n > 25`).
+5. **Cassage de clé publique (`factoriser_n`, `casser_rsa_mot`)** : cherche le premier diviseur `p >= 2` de `n`, déduit `q = n // p`, recalcule `phi = (p - 1) * (q - 1)` puis `d`, et déchiffre le message.
+
+### Brique 3B — Empreintes SHA-256 (`cryptobox/sha256_utils.py`)
+
+Utilise `hashlib.sha256` de la bibliothèque standard :
+
+- `sha256_texte` : encode le texte en UTF-8 et renvoie le condensé hexadécimal.
+- `sha256_fichier` : lit le fichier par blocs de 64 Kio (`65536` octets) pour éviter de charger de gros fichiers en mémoire.
+- `comparer_fichiers` : compare les empreintes de deux fichiers et indique s'ils sont identiques ou modifiés.
+- `retrouver_mot_de_passe` : énumère `AAAA` à `ZZZZ` (`26^4 = 456 976` combinaisons via `itertools.product`) et compare chaque empreinte SHA-256 à la cible.
+
+## Exemples d'exécution
+
+Session terminal sur les exemples du TP 3 :
+
+```text
+=== CryptoBox ===
+1. Brique 1 : Chiffrements classiques (César, Substitution, Transposition)
+2. Brique 2 : Vigenère et cassage
+3. Brique 3A : RSA jouet
+4. Brique 3B : Empreintes SHA-256
+0. Quitter
+Choix : 3
+
+[Brique 3A : RSA jouet]
+1. Fabriquer les clés (p, q, e)
+2. Chiffrer un nombre
+3. Déchiffrer un nombre
+4. Chiffrer un mot (A=0..Z=25)
+5. Déchiffrer une suite de nombres (A=0..Z=25)
+6. Casser RSA depuis clé publique (n, e)
+0. Retour
+Choix : 1
+p : 5
+q : 11
+e : 3
+n = 55, phi = 40, d = 27
+
+Choix : 4
+Mot (A-Z) : BSD
+e : 3
+n : 55
+Chiffré : 1 2 27
+```
+
+Validation complète par les tests unitaires :
+
+```text
+$ python -m unittest discover -s tests -v
+...
+Ran 15 tests in 0.284s
+
+OK
+```
