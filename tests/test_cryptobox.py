@@ -154,5 +154,30 @@ class TestBrique3SHA256(unittest.TestCase):
         self.assertEqual(retrouver_mot_de_passe(cible, longueur=4), "PCMY")
 
 
+class TestServeurWebAPI(unittest.TestCase):
+    def test_routes_api(self):
+        from web import _traiter_api
+
+        self.assertEqual(
+            _traiter_api("/api/cesar", {"mode": "chiffrer", "message": "BONJOUR", "k": 3}),
+            {"resultat": "ERQMRXU"},
+        )
+        self.assertEqual(
+            _traiter_api("/api/rsa/cles", {"p": 5, "q": 11, "e": 3}),
+            {"n": 55, "phi": 40, "d": 27},
+        )
+        self.assertEqual(
+            _traiter_api(
+                "/api/rsa/mot",
+                {"mode": "casser", "chiffres": "5320 4323 3452 3452 624 2250 1383 128", "n": 7067, "exposant": 7},
+            )["mot"],
+            "IGLLNEXC",
+        )
+        self.assertEqual(
+            _traiter_api("/api/sha256/texte", {"texte": "BSD"})["hash"],
+            "49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

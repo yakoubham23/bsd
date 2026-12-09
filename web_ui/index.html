@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CryptoBox · BSD Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CB</span>
+        <div>
+          <h1>CryptoBox</h1>
+          <p class="subtitle">M2 Bioinformatique · Bio et Sécurisation des Données · bio devs (groupe 51)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle" class="btn-secondary" aria-pressed="false">Thème : Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs-bar" role="tablist" aria-label="Briques CryptoBox">
+      <button type="button" role="tab" id="tab-b1" aria-selected="true" tabindex="0" data-panel="panel-b1">
+        Brique 1 · Classiques
+      </button>
+      <button type="button" role="tab" id="tab-b2" aria-selected="false" tabindex="-1" data-panel="panel-b2">
+        Brique 2 · Vigenère
+      </button>
+      <button type="button" role="tab" id="tab-b3a" aria-selected="false" tabindex="-1" data-panel="panel-b3a">
+        Brique 3A · RSA jouet
+      </button>
+      <button type="button" role="tab" id="tab-b3b" aria-selected="false" tabindex="-1" data-panel="panel-b3b">
+        Brique 3B · SHA-256
+      </button>
+    </div>
+
+    <div id="live-status" class="visually-hidden" aria-live="polite"></div>
+
+    <!-- BRIQUE 1 -->
+    <section id="panel-b1" role="tabpanel" aria-labelledby="tab-b1">
+      <div class="panel-grid">
+        <!-- César -->
+        <article class="card">
+          <div class="card-head">
+            <h2>César</h2>
+            <button type="button" class="btn-ghost" data-fill="cesar">Exemple TP 1</button>
+          </div>
+          <p class="card-desc">Décalage alphabétique <code>C = (M + k) mod 26</code> et force brute sur les 25 clés.</p>
+          <form id="form-cesar" class="stack">
+            <div class="field">
+              <label for="cesar-msg">Message (A–Z)</label>
+              <input id="cesar-msg" name="message" type="text" required placeholder="BONJOUR" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="cesar-k">Clé k (1–25)</label>
+                <input id="cesar-k" name="k" type="text" inputmode="numeric" pattern="-?\d+" value="3" required>
+              </div>
+              <div class="btn-group">
+                <button type="submit" data-mode="chiffrer">Chiffrer</button>
+                <button type="button" class="btn-secondary" data-action="cesar" data-mode="dechiffrer">Déchiffrer</button>
+                <button type="button" class="btn-secondary" data-action="cesar" data-mode="brute">Force brute</button>
+              </div>
+            </div>
+          </form>
+          <pre id="out-cesar" class="output" aria-live="polite" hidden></pre>
+        </article>
+
+        <!-- Substitution -->
+        <article class="card">
+          <div class="card-head">
+            <h2>Substitution monoalphabétique</h2>
+            <button type="button" class="btn-ghost" data-fill="sub">Exemple TP 1</button>
+          </div>
+          <p class="card-desc">Clé de 26 lettres distinctes associant A à la 1re lettre, B à la 2e, etc.</p>
+          <form id="form-sub" class="stack">
+            <div class="field">
+              <label for="sub-msg">Message (A–Z)</label>
+              <input id="sub-msg" name="message" type="text" required placeholder="ATTAQUE" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="sub-cle">Clé (26 lettres)</label>
+                <button type="button" id="btn-gen-sub" class="btn-link">Générer une clé</button>
+              </div>
+              <input id="sub-cle" name="cle" type="text" required minlength="26" maxlength="26" pattern="[A-Za-z]{26}" placeholder="QWERTYUIOPASDFGHJKLZXCVBNM" autocomplete="off" spellcheck="false" class="mono">
+            </div>
+            <div class="btn-group">
+              <button type="submit" data-mode="chiffrer">Chiffrer</button>
+              <button type="button" class="btn-secondary" data-action="sub" data-mode="dechiffrer">Déchiffrer</button>
+            </div>
+          </form>
+          <pre id="out-sub" class="output" aria-live="polite" hidden></pre>
+        </article>
+
+        <!-- Transposition -->
+        <article class="card card-wide">
+          <div class="card-head">
+            <h2>Transposition par colonnes</h2>
+            <button type="button" class="btn-ghost" data-fill="trans">Exemple TP 1</button>
+          </div>
+          <p class="card-desc">Écriture en lignes sous le mot-clé (complété par <code>X</code>), lecture par colonnes dans l'ordre alphabétique.</p>
+          <form id="form-trans" class="stack">
+            <div class="field-row">
+              <div class="field">
+                <label for="trans-msg">Message (A–Z)</label>
+                <input id="trans-msg" name="message" type="text" required placeholder="RENDEZVOUSAMIDI" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="trans-kw">Mot-clé</label>
+                <input id="trans-kw" name="mot_cle" type="text" required placeholder="PORTE" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="submit" data-mode="chiffrer">Chiffrer</button>
+              <button type="button" class="btn-secondary" data-action="trans" data-mode="dechiffrer">Déchiffrer</button>
+            </div>
+          </form>
+          <pre id="out-trans" class="output" aria-live="polite" hidden></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- BRIQUE 2 -->
+    <section id="panel-b2" role="tabpanel" aria-labelledby="tab-b2" hidden>
+      <div class="panel-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>Chiffrement de Vigenère</h2>
+            <button type="button" class="btn-ghost" data-fill="vig">Exemple</button>
+          </div>
+          <p class="card-desc">Espaces, chiffres et ponctuation conservés ; la clé n'avance que sur les lettres A–Z.</p>
+          <form id="form-vig" class="stack">
+            <div class="field">
+              <label for="vig-msg">Message</label>
+              <textarea id="vig-msg" name="message" rows="3" required placeholder="BONJOUR LE MONDE 2026!"></textarea>
+            </div>
+            <div class="field">
+              <label for="vig-cle">Clé alphabétique</label>
+              <input id="vig-cle" name="cle" type="text" required placeholder="BIO" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="btn-group">
+              <button type="submit" data-mode="chiffrer">Chiffrer</button>
+              <button type="button" class="btn-secondary" data-action="vig" data-mode="dechiffrer">Déchiffrer</button>
+            </div>
+          </form>
+          <pre id="out-vig" class="output" aria-live="polite" hidden></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Casseur Vigenère</h2>
+            <button type="button" class="btn-ghost" data-fill="vig-break">Exemple</button>
+          </div>
+          <p class="card-desc">Analyse fréquentielle par colonne. Laissez la longueur vide pour l'estimer par indice de coïncidence.</p>
+          <form id="form-vig-break" class="stack">
+            <div class="field">
+              <label for="vig-break-msg">Message chiffré</label>
+              <textarea id="vig-break-msg" name="message" rows="3" required placeholder="Texte chiffré assez long pour l'analyse statistique"></textarea>
+            </div>
+            <div class="field">
+              <label for="vig-break-len">Longueur de clé (optionnel)</label>
+              <input id="vig-break-len" name="longueur" type="text" inputmode="numeric" pattern="\d*" placeholder="Auto (IC)">
+            </div>
+            <div class="btn-group">
+              <button type="submit">Retrouver clé et déchiffrer</button>
+            </div>
+          </form>
+          <pre id="out-vig-break" class="output" aria-live="polite" hidden></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- BRIQUE 3A : RSA JOUET -->
+    <section id="panel-b3a" role="tabpanel" aria-labelledby="tab-b3a" hidden>
+      <div class="panel-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>Fabriquer les clés</h2>
+            <button type="button" class="btn-ghost" data-fill="rsa-cles">Exemple TP 3</button>
+          </div>
+          <p class="card-desc">Calcul manuel de <code>n = p × q</code>, <code>φ = (p − 1)(q − 1)</code>, vérification de <code>e</code> et recherche de <code>d</code>.</p>
+          <form id="form-rsa-cles" class="stack">
+            <div class="field-triple">
+              <div class="field">
+                <label for="rsa-p">p</label>
+                <input id="rsa-p" name="p" type="text" inputmode="numeric" pattern="\d+" required placeholder="5">
+              </div>
+              <div class="field">
+                <label for="rsa-q">q</label>
+                <input id="rsa-q" name="q" type="text" inputmode="numeric" pattern="\d+" required placeholder="11">
+              </div>
+              <div class="field">
+                <label for="rsa-e">e</label>
+                <input id="rsa-e" name="e" type="text" inputmode="numeric" pattern="\d+" required placeholder="3">
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="submit">Calculer (n, φ, d)</button>
+            </div>
+          </form>
+          <pre id="out-rsa-cles" class="output" aria-live="polite" hidden></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Nombre entier</h2>
+            <button type="button" class="btn-ghost" data-fill="rsa-num">Exemple TP 3</button>
+          </div>
+          <p class="card-desc">Exponentiation modulaire manuelle par boucle (sans <code>pow(m, e, n)</code>).</p>
+          <form id="form-rsa-num" class="stack">
+            <div class="field-triple">
+              <div class="field">
+                <label for="rsa-num-val">m ou c</label>
+                <input id="rsa-num-val" name="valeur" type="text" inputmode="numeric" pattern="\d+" required placeholder="9">
+              </div>
+              <div class="field">
+                <label for="rsa-num-exp">e ou d</label>
+                <input id="rsa-num-exp" name="exposant" type="text" inputmode="numeric" pattern="\d+" required placeholder="3">
+              </div>
+              <div class="field">
+                <label for="rsa-num-n">n</label>
+                <input id="rsa-num-n" name="n" type="text" inputmode="numeric" pattern="\d+" required placeholder="55">
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="submit" data-mode="chiffrer">Chiffrer</button>
+              <button type="button" class="btn-secondary" data-action="rsa-num" data-mode="dechiffrer">Déchiffrer</button>
+            </div>
+          </form>
+          <pre id="out-rsa-num" class="output" aria-live="polite" hidden></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Mot (A=0 … Z=25)</h2>
+            <button type="button" class="btn-ghost" data-fill="rsa-mot">Sujet Groupe 51</button>
+          </div>
+          <p class="card-desc">Chiffrement lettre par lettre (<code>n &gt; 25</code>) ou déchiffrement d'une suite d'entiers.</p>
+          <form id="form-rsa-mot" class="stack">
+            <div class="field">
+              <label for="rsa-mot-txt">Mot (pour chiffrer) ou suite de nombres (pour déchiffrer)</label>
+              <input id="rsa-mot-txt" name="entree" type="text" required placeholder="4342 510 2120 4382 1467 495 1467 3197" class="mono" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="rsa-mot-exp">Exposant (e pour chiffrer, d pour déchiffrer)</label>
+                <input id="rsa-mot-exp" name="exposant" type="text" inputmode="numeric" pattern="\d+" required placeholder="955">
+              </div>
+              <div class="field">
+                <label for="rsa-mot-n">n</label>
+                <input id="rsa-mot-n" name="n" type="text" inputmode="numeric" pattern="\d+" required placeholder="4699">
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn-secondary" data-action="rsa-mot" data-mode="chiffrer">Chiffrer mot</button>
+              <button type="submit" data-mode="dechiffrer">Déchiffrer nombres</button>
+            </div>
+          </form>
+          <pre id="out-rsa-mot" class="output" aria-live="polite" hidden></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Casser RSA (clé publique seule)</h2>
+            <button type="button" class="btn-ghost" data-fill="rsa-casse">Sujet Groupe 51</button>
+          </div>
+          <p class="card-desc">Factorisation de <code>n</code> par diviseurs successifs, calcul de <code>φ</code> et <code>d</code>, puis déchiffrement.</p>
+          <form id="form-rsa-casse" class="stack">
+            <div class="field">
+              <label for="rsa-casse-chiffres">Suite de nombres chiffrés</label>
+              <input id="rsa-casse-chiffres" name="chiffres" type="text" required placeholder="5320 4323 3452 3452 624 2250 1383 128" class="mono" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="rsa-casse-n">n</label>
+                <input id="rsa-casse-n" name="n" type="text" inputmode="numeric" pattern="\d+" required placeholder="7067">
+              </div>
+              <div class="field">
+                <label for="rsa-casse-e">e</label>
+                <input id="rsa-casse-e" name="e" type="text" inputmode="numeric" pattern="\d+" required placeholder="7">
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="submit">Factoriser et déchiffrer</button>
+            </div>
+          </form>
+          <pre id="out-rsa-casse" class="output" aria-live="polite" hidden></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- BRIQUE 3B : SHA-256 -->
+    <section id="panel-b3b" role="tabpanel" aria-labelledby="tab-b3b" hidden>
+      <div class="panel-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>Empreinte d'un texte</h2>
+            <button type="button" class="btn-ghost" data-fill="sha-txt">Exemple TP 3</button>
+          </div>
+          <p class="card-desc">Calcul via <code>hashlib.sha256</code> sur chaîne UTF-8.</p>
+          <form id="form-sha-txt" class="stack">
+            <div class="field">
+              <label for="sha-txt-input">Texte (peut être vide)</label>
+              <textarea id="sha-txt-input" name="texte" rows="2" placeholder="BSD"></textarea>
+            </div>
+            <div class="btn-group">
+              <button type="submit">Calculer SHA-256</button>
+            </div>
+          </form>
+          <pre id="out-sha-txt" class="output" aria-live="polite" hidden></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Empreinte et comparaison de fichiers</h2>
+          </div>
+          <p class="card-desc">Sélectionnez un fichier pour obtenir son empreinte, ou deux fichiers pour vérifier s'ils sont identiques.</p>
+          <form id="form-sha-file" class="stack">
+            <div class="field">
+              <label for="sha-file-1">Fichier 1</label>
+              <input id="sha-file-1" name="fichier1" type="file" required>
+            </div>
+            <div class="field">
+              <label for="sha-file-2">Fichier 2 (optionnel, pour comparer)</label>
+              <input id="sha-file-2" name="fichier2" type="file">
+            </div>
+            <div class="btn-group">
+              <button type="submit">Calculer / Comparer</button>
+            </div>
+          </form>
+          <pre id="out-sha-file" class="output" aria-live="polite" hidden></pre>
+        </article>
+
+        <article class="card card-wide">
+          <div class="card-head">
+            <h2>Retrouver un mot de passe (4 lettres majuscules)</h2>
+            <button type="button" class="btn-ghost" data-fill="sha-brute">Bonus Groupe 51</button>
+          </div>
+          <p class="card-desc">Recherche exhaustive de <code>AAAA</code> à <code>ZZZZ</code> (456 976 combinaisons).</p>
+          <form id="form-sha-brute" class="stack">
+            <div class="field">
+              <label for="sha-brute-hash">Empreinte SHA-256 cible (64 hex)</label>
+              <input id="sha-brute-hash" name="empreinte" type="text" required minlength="64" maxlength="64" pattern="[0-9a-fA-F]{64}" placeholder="b22026265df59210c5d0fb840fdb9dcac2d968045b1a30168d24980199677cd1" class="mono" spellcheck="false">
+            </div>
+            <div class="btn-group">
+              <button type="submit">Lancer la recherche</button>
+            </div>
+          </form>
+          <pre id="out-sha-brute" class="output" aria-live="polite" hidden></pre>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

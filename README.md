@@ -13,6 +13,8 @@ Outil en ligne de commande regroupant les trois briques du module *Bio et Sécur
 ```text
 bsd/
 ├── cryptobox.py                # Menu interactif en terminal
+├── web.py                      # Serveur web local (stdlib http.server)
+├── web_ui/                     # Interface web (HTML/CSS/JS sans dépendance)
 ├── cryptobox/
 │   ├── __init__.py
 │   ├── classiques.py           # César, substitution, transposition par colonnes
@@ -27,7 +29,15 @@ bsd/
 
 Aucun paquet externe n'est requis (Python 3.10+ et bibliothèque standard uniquement).
 
-Lancer le menu interactif :
+Lancer l'interface web locale :
+
+```bash
+python web.py
+```
+
+Puis ouvrir `http://127.0.0.1:8051` dans un navigateur.
+
+Lancer le menu interactif en terminal :
 
 ```bash
 python cryptobox.py
