@@ -7,6 +7,7 @@ Outil en ligne de commande regroupant les trois briques du module *Bio et Sécur
 - **Brique 1 (TP 1)** : César (chiffrement, déchiffrement, force brute), substitution monoalphabétique, transposition par colonnes.
 - **Brique 2 (TP 2)** : Vigenère (chiffrement, déchiffrement, cassage par analyse fréquentielle et estimation de longueur par indice de coïncidence).
 - **Brique 3 (TP 3)** : RSA jouet codé à la main (sans bibliothèque RSA ni `pow(m, e, n)`) et empreintes SHA-256 via `hashlib`.
+- **Brique 4 (TP 4)** : Comparaison d'empreintes digitales (`cv2.matchTemplate`), tableau des scores et annotation de la correspondance.
 
 ## Structure du dépôt
 
@@ -20,7 +21,8 @@ bsd/
 │   ├── classiques.py           # César, substitution, transposition par colonnes
 │   ├── vigenere.py             # Vigenère et cassage statistique
 │   ├── rsa_jouet.py            # RSA jouet (arithmétique manuelle) et factorisation
-│   └── sha256_utils.py         # Empreintes SHA-256 (texte, fichier, comparaison, force brute)
+│   ├── sha256_utils.py         # Empreintes SHA-256 (texte, fichier, comparaison, force brute)
+│   └── biometrie.py            # Comparaison d'empreintes digitales (TP 4)
 └── tests/
     └── test_cryptobox.py       # Suite de tests unitaires (unittest)
 ```
@@ -53,7 +55,7 @@ python -m unittest discover -s tests -v
 
 ### Brique 1 — Chiffrements classiques (`cryptobox/classiques.py`)
 
-Les entrées sont normalisées en majuscules `A–Z` (indices `0..25`).
+Les entrées sont normalisées en majuscules `A–Z` (indices `0..25`). Si la chaîne contient des caractères non-lettres (espaces, accents, chiffres, ponctuation), `normaliser_majuscules` émet un `UserWarning` explicite au lieu de les ignorer silencieusement.
 
 - **César** : `cesar_chiffrer` applique `C = (M + k) mod 26` ; `cesar_force_brute` parcourt les 25 décalages `k = 1..25`.
 - **Substitution** : une clé de 26 lettres distinctes associe chaque lettre d'indice `i` à `cle[i]`. `generer_cle_substitution` mélange `A–Z` avec `random.shuffle`.
@@ -66,22 +68,50 @@ Les entrées sont normalisées en majuscules `A–Z` (indices `0..25`).
 
 ### Brique 3A — RSA jouet (`cryptobox/rsa_jouet.py`)
 
-Implémentation manuelle sans `pow(m, e, n)` ni bibliothèque cryptographique :
+#### Principe théorique de RSA
+
+RSA repose sur une paire de clés asymétriques construite à partir de deux nombres premiers `p` et `q` :
+
+- **Clé publique `(n, e)`** : diffusée à tous pour chiffrer (`c = m^e mod n`) ou vérifier une signature.
+- **Clé privée `(n, d)`** : gardée secrète par le destinataire pour déchiffrer (`m = c^d mod n`), où `e × d ≡ 1 (mod φ(n))` avec `φ(n) = (p − 1)(q − 1)`.
+
+**Pourquoi c'est sûr (en taille réelle) :** multiplier `p × q` pour obtenir `n` est instantané, mais retrouver `p` et `q` à partir de `n` (problème de la factorisation d'un grand entier, 2048+ bits en pratique) est hors de portée des ordinateurs classiques. Sans `p` et `q`, on ne peut pas calculer `φ(n)` ni déduire `d` depuis `e`. À l'inverse, notre version « jouet » utilise de petits entiers (`n < 10 000`) et chiffre lettre par lettre sans bourrage (padding), ce qui permet de la casser immédiatement par recherche de diviseurs.
+
+#### Implémentation manuelle (sans `pow(m, e, n)` ni bibliothèque RSA)
 
 1. **Vérification de `e` (`verifier_e`)** : vérifie `1 < e < phi` et qu'aucun entier de `2` à `e` ne divise à la fois `e` et `phi`.
 2. **Calcul de `d` (`trouver_d`)** : teste `d = 1, 2, 3...` jusqu'à obtenir `(e * d) % phi == 1`.
 3. **Exponentiation modulaire (`puissance_mod`)** : initialise `r = 1` puis répète `exposant` fois `r = (r * base) % n`.
-4. **Chiffrement / déchiffrement de mots** : chaque lettre (`A = 0 ... Z = 25`) est chiffrée individuellement (`n > 25`).
+4. **Chiffrement / déchiffrement de mots** : chaque lettre (`A = 0 ... Z = 25`) est chiffrée individuellement (`n > 25`), avec avertissement si des caractères non-lettres sont ignorés.
 5. **Cassage de clé publique (`factoriser_n`, `casser_rsa_mot`)** : cherche le premier diviseur `p >= 2` de `n`, déduit `q = n // p`, recalcule `phi = (p - 1) * (q - 1)` puis `d`, et déchiffre le message.
 
 ### Brique 3B — Empreintes SHA-256 (`cryptobox/sha256_utils.py`)
 
-Utilise `hashlib.sha256` de la bibliothèque standard :
+#### Principe théorique de SHA-256
+
+SHA-256 est une fonction de hachage cryptographique produisant une **empreinte** de longueur fixe (256 bits, soit 64 caractères hexadécimaux) pour n'importe quelle donnée d'entrée :
+
+- **Sens unique (résistance à la préimage)** : à partir de l'empreinte seule, il est mathématiquement infaisable de remonter au message d'origine (d'où la nécessité d'une recherche exhaustive sur un espace très restreint comme 4 lettres majuscules).
+- **Effet avalanche** : modifier ne serait-ce qu'un bit (une lettre ou une virgule) du texte ou du fichier change en moyenne ~50 % des bits de l'empreinte de façon imprévisible, ce qui permet de détecter toute altération lors de la comparaison de fichiers.
+
+#### Implémentation (bibliothèque standard `hashlib`)
 
 - `sha256_texte` : encode le texte en UTF-8 et renvoie le condensé hexadécimal.
 - `sha256_fichier` : lit le fichier par blocs de 64 Kio (`65536` octets) pour éviter de charger de gros fichiers en mémoire.
 - `comparer_fichiers` : compare les empreintes de deux fichiers et indique s'ils sont identiques ou modifiés.
 - `retrouver_mot_de_passe` : énumère `AAAA` à `ZZZZ` (`26^4 = 456 976` combinaisons via `itertools.product`) et compare chaque empreinte SHA-256 à la cible.
+
+### Brique 4 — Biométrie / Empreintes digitales (`cryptobox/biometrie.py`)
+
+Module dédié au TP 4 (nécessite `opencv-python` / `cv2`) :
+
+- `score_avec_localisation` / `score` : redimensionne trace et empreinte à 50 %, teste les rotations de `-60°` à `+60°` (pas de `3°`), extrait le quart central de la trace et mesure `cv2.TM_CCOEFF_NORMED`.
+- `comparer_dossier` : compare la trace à chaque image du dossier de suspects et trie les scores par ordre décroissant.
+- `annoter_correspondance` : encadre sur l'empreinte du coupable la zone exacte reconnue par `matchTemplate`.
+
+```bash
+python -m cryptobox.biometrie --trace trace.png --dossier suspects/ --cle CLE_VIGENERE --message "TEXTE CHIFFRE" --annoter resultat.png
+```
 
 ## Exemples d'exécution
 

@@ -1,5 +1,7 @@
 """Brique 3A : RSA jouet codé à la main (sans bibliothèque RSA ni pow(m, e, n))."""
 
+from cryptobox.classiques import normaliser_majuscules
+
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
@@ -60,7 +62,7 @@ def rsa_chiffrer_mot(mot: str, e: int, n: int) -> list[int]:
     """Chiffre un mot lettre par lettre (A=0 ... Z=25). Exige n > 25."""
     if n <= 25:
         raise ValueError("Il faut n > 25 pour chiffrer les lettres A=0..Z=25.")
-    mot_propre = "".join(c for c in mot.upper() if c in ALPHABET)
+    mot_propre = normaliser_majuscules(mot)
     return [rsa_chiffrer_nombre(ALPHABET.index(c), e, n) for c in mot_propre]
 
 

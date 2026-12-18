@@ -52,10 +52,10 @@ themeBtn.addEventListener("click", () => {
   themeBtn.textContent = labelsTheme[choix];
 });
 
-function afficherSortie(el, texte, estErreur = false) {
+function afficherSortie(el, texte, estErreur = false, avertissement = "") {
   el.hidden = false;
   el.classList.toggle("is-error", estErreur);
-  el.textContent = texte;
+  el.textContent = avertissement ? `[Avertissement] ${avertissement}\n\n${texte}` : texte;
   liveStatus.textContent = estErreur ? `Erreur : ${texte}` : "Résultat mis à jour.";
 }
 
@@ -406,21 +406,21 @@ const exemples = {
     document.getElementById("rsa-num-n").value = "55";
   },
   "rsa-mot": () => {
-    document.getElementById("rsa-mot-txt").value = "4342 510 2120 4382 1467 495 1467 3197";
-    document.getElementById("rsa-mot-exp").value = "955";
-    document.getElementById("rsa-mot-n").value = "4699";
+    document.getElementById("rsa-mot-txt").value = "1 2 27";
+    document.getElementById("rsa-mot-exp").value = "27";
+    document.getElementById("rsa-mot-n").value = "55";
   },
   "rsa-casse": () => {
-    document.getElementById("rsa-casse-chiffres").value = "5320 4323 3452 3452 624 2250 1383 128";
-    document.getElementById("rsa-casse-n").value = "7067";
-    document.getElementById("rsa-casse-e").value = "7";
+    document.getElementById("rsa-casse-chiffres").value = "1 2 27";
+    document.getElementById("rsa-casse-n").value = "55";
+    document.getElementById("rsa-casse-e").value = "3";
   },
   "sha-txt": () => {
     document.getElementById("sha-txt-input").value = "BSD";
   },
   "sha-brute": () => {
     document.getElementById("sha-brute-hash").value =
-      "b22026265df59210c5d0fb840fdb9dcac2d968045b1a30168d24980199677cd1";
+      "49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93";
   },
 };
 

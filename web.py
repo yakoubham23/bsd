@@ -5,6 +5,7 @@ import hashlib
 import json
 import mimetypes
 import sys
+import warnings
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -203,7 +204,11 @@ class CryptoBoxHandler(BaseHTTPRequestHandler):
             data = json.loads(corps)
             if not isinstance(data, dict):
                 raise ValueError("Objet JSON attendu.")
-            resultat = _traiter_api(self.path, data)
+            with warnings.catch_warnings(record=True) as avertissements:
+                warnings.simplefilter("always", UserWarning)
+                resultat = _traiter_api(self.path, data)
+            if avertissements and isinstance(resultat, dict):
+                resultat["avertissement"] = str(avertissements[0].message)
             self._envoyer_json(HTTPStatus.OK, resultat)
         except KeyError as err:
             self._envoyer_json(HTTPStatus.NOT_FOUND, {"erreur": str(err)})

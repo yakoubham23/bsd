@@ -1,13 +1,23 @@
 """Brique 1 : Chiffrements classiques (César, Substitution, Transposition)."""
 
 import random
+import warnings
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def normaliser_majuscules(texte: str) -> str:
-    """Conserve uniquement les lettres A-Z en majuscules."""
-    return "".join(c for c in texte.upper() if c in ALPHABET)
+    """Conserve les lettres A-Z en majuscules et signale les caractères ignorés."""
+    maj = texte.upper()
+    ignores = [c for c in maj if c not in ALPHABET]
+    if ignores:
+        apercu = "".join(dict.fromkeys(ignores))
+        warnings.warn(
+            f"Caractères non-lettres ignorés ({len(ignores)}) : {apercu!r}",
+            UserWarning,
+            stacklevel=2,
+        )
+    return "".join(c for c in maj if c in ALPHABET)
 
 
 # --- César -------------------------------------------------------------------

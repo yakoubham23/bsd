@@ -108,15 +108,19 @@ class TestBrique3RSA(unittest.TestCase):
         self.assertEqual(puissance_mod(9, 3, 55), 14)
         self.assertEqual(puissance_mod(65, 0, 3233), 1)
 
-    def test_challenge_groupe_51_rsa(self):
-        chiffres = [4342, 510, 2120, 4382, 1467, 495, 1467, 3197]
-        self.assertEqual(rsa_dechiffrer_mot(chiffres, 955, 4699), "YILQNXNW")
+    def test_rsa_mot_et_cassage_synthetique(self):
+        n, _, d = fabriquer_cles(61, 53, 17)
+        chiffres = rsa_chiffrer_mot("SALUT", 17, n)
+        self.assertEqual(rsa_dechiffrer_mot(chiffres, d, n), "SALUT")
+        p, q, phi, d_trouve, mot = casser_rsa_mot(chiffres, n, 17)
+        self.assertEqual({p, q}, {53, 61})
+        self.assertEqual((phi, d_trouve, mot), (3120, d, "SALUT"))
 
-    def test_challenge_groupe_51_casse_rsa(self):
-        chiffres = [5320, 4323, 3452, 3452, 624, 2250, 1383, 128]
-        p, q, phi, d, mot = casser_rsa_mot(chiffres, 7067, 7)
-        self.assertEqual((p, q, phi, d), (37, 191, 6840, 5863))
-        self.assertEqual(mot, "IGLLNEXC")
+    def test_avertissement_caracteres_non_lettres(self):
+        with self.assertWarns(UserWarning):
+            self.assertEqual(cesar_chiffrer("BON JOUR!", 3), "ERQMRXU")
+        with self.assertWarns(UserWarning):
+            self.assertEqual(rsa_chiffrer_mot("B S D!", 3, 55), [1, 2, 27])
 
 
 class TestBrique3SHA256(unittest.TestCase):
@@ -149,9 +153,25 @@ class TestBrique3SHA256(unittest.TestCase):
             differents, _, _ = comparer_fichiers(f1, f3)
             self.assertFalse(differents)
 
-    def test_challenge_groupe_51_bonus_mdp(self):
-        cible = "b22026265df59210c5d0fb840fdb9dcac2d968045b1a30168d24980199677cd1"
-        self.assertEqual(retrouver_mot_de_passe(cible, longueur=4), "PCMY")
+    def test_bruteforce_4_majuscules_synthetique(self):
+        cible = sha256_texte("TEST")
+        self.assertEqual(retrouver_mot_de_passe(cible, longueur=4), "TEST")
+
+
+class TestBrique4Biometrie(unittest.TestCase):
+    def test_tableau_markdown(self):
+        from cryptobox.biometrie import ResultatEmpreinte, formater_tableau_markdown
+
+        table = formater_tableau_markdown(
+            [
+                ResultatEmpreinte("team_99.png", 0.7421, -6, (10, 20), (100, 100)),
+                ResultatEmpreinte("team_18.png", 0.4110, 12, (0, 0), (100, 100)),
+            ],
+            seuil=0.60,
+        )
+        self.assertIn("`team_99.png`", table)
+        self.assertIn("Coupable (> seuil)", table)
+        self.assertIn("Écarté", table)
 
 
 class TestServeurWebAPI(unittest.TestCase):
@@ -166,12 +186,13 @@ class TestServeurWebAPI(unittest.TestCase):
             _traiter_api("/api/rsa/cles", {"p": 5, "q": 11, "e": 3}),
             {"n": 55, "phi": 40, "d": 27},
         )
+        chiffres_bsd = rsa_chiffrer_mot("BSD", 3, 55)
         self.assertEqual(
             _traiter_api(
                 "/api/rsa/mot",
-                {"mode": "casser", "chiffres": "5320 4323 3452 3452 624 2250 1383 128", "n": 7067, "exposant": 7},
+                {"mode": "casser", "chiffres": " ".join(map(str, chiffres_bsd)), "n": 55, "exposant": 3},
             )["mot"],
-            "IGLLNEXC",
+            "BSD",
         )
         self.assertEqual(
             _traiter_api("/api/sha256/texte", {"texte": "BSD"})["hash"],

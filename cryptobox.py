@@ -1,6 +1,9 @@
-"""Point d'entrée terminal pour CryptoBox (Briques 1, 2 et 3)."""
+"""Point d'entrée terminal pour CryptoBox (Briques 1, 2, 3 et 4)."""
 
 import sys
+import warnings
+
+from cryptobox.biometrie import comparer_dossier, formater_tableau_markdown
 
 from cryptobox.classiques import (
     cesar_chiffrer,
@@ -224,13 +227,36 @@ def menu_brique3_sha() -> None:
             print("Erreur :", err)
 
 
+def menu_brique4() -> None:
+    print("\n[Brique 4 : Comparaison d'empreintes (TP 4)]")
+    trace = input("Chemin vers la trace USB (.png) : ").strip()
+    dossier = input("Dossier des empreintes suspects : ").strip()
+    try:
+        resultats = comparer_dossier(trace, dossier)
+        print()
+        print(formater_tableau_markdown(resultats))
+        meilleur = resultats[0]
+        if meilleur.score <= 0.60:
+            print(f"\nAucun score > 0.60 (max = {meilleur.score:.4f}) -> INCONNU")
+        else:
+            print(f"\nCoupable probable : {meilleur.fichier} (score = {meilleur.score:.4f})")
+            cle = input("Clé Vigenère associée (Entrée pour ignorer) : ").strip()
+            if cle:
+                msg = input("Message chiffré : ")
+                print("Message déchiffré :", vigenere_dechiffrer(msg, cle))
+    except (OSError, ValueError, RuntimeError) as err:
+        print("Erreur :", err)
+
+
 def main() -> int:
+    warnings.simplefilter("always", UserWarning)
     while True:
         print("\n=== CryptoBox ===")
         print("1. Brique 1 : Chiffrements classiques (César, Substitution, Transposition)")
         print("2. Brique 2 : Vigenère et cassage")
         print("3. Brique 3A : RSA jouet")
         print("4. Brique 3B : Empreintes SHA-256")
+        print("5. Brique 4 : Biométrie (empreintes TP 4)")
         print("0. Quitter")
         choix = input("Choix : ").strip()
 
@@ -244,6 +270,8 @@ def main() -> int:
             menu_brique3_rsa()
         elif choix == "4":
             menu_brique3_sha()
+        elif choix == "5":
+            menu_brique4()
         else:
             print("Choix invalide.")
 
