@@ -152,7 +152,83 @@ Validation complète par les tests unitaires :
 ```text
 $ python -m unittest discover -s tests -v
 ...
-Ran 15 tests in 0.284s
+Ran 17 tests in 0.640s
 
 OK
 ```
+
+## Enquête TP 4 — L'interro a fuité (Team 51)
+
+### Méthode, seuil et verdict
+
+- **Seuil utilisé :** **`0,60`** (`cv2.TM_CCOEFF_NORMED` sur les rotations de `-60°` à `+60°` par pas de `3°`). Un score strictement supérieur à `0,60` indique que la trace provient bien du suspect ; en dessous, il s'agit de bruit ou d'une empreinte différente.
+- **Coupable identifié :** **`PLATANE.png` (Team 8)** avec un score de **`0,6978`** à **`+39°`** (seule empreinte au-dessus du seuil `0,60`).
+- **Déchiffrement Vigenère (clé `PLATANE`) :**
+  `LE SUJET VOLE ETAIT UN LEURRE. COMME UN FAUX JUMEAU, IL RESSEMBLAIT A LA VERITE. LE CODE EST MANDARINE.`
+
+### Piège rencontré : le faux jumeau
+
+Le piège rencontré dans cette enquête est celui du **faux jumeau** :
+- Dans notre propre carnet figurait `BASILIC.png` (**Team 18**), qui présente visuellement la même architecture générale en boucle/arche et une cicatrice blanche proche du cœur que `PLATANE.png` (**Team 8**).
+- À l'œil nu ou sans comparaison multi-angles par corrélation normalisée, la ressemblance peut induire en erreur. Toutefois, le programme de score mesure une différence nette : **`0,3513`** pour `BASILIC.png` (bien sous le seuil `0,60`, car l'espacement des crêtes, les minuties et la position de la cicatrice supérieure divergent) contre **`0,6978`** pour `PLATANE.png`.
+- Le texte déchiffré lui-même confirme la présence de ce piège (*« COMME UN FAUX JUMEAU, IL RESSEMBLAIT A LA VERITE »*).
+
+### Empreinte du coupable annotée (zone reconnue)
+
+Le cadre rouge localise sur `PLATANE.png` (Team 8) la région centrale de la trace USB `vmidjdtc.png` recalée à `+39°` (`score = 0,6978`) :
+
+![Empreinte annotée du coupable (Team 8 - PLATANE)](docs/platane_annote.png)
+
+### Tableau complet des 49 scores (Dossier police TP 4)
+
+| Fichier | Score | Angle | Verdict |
+| :--- | ---: | ---: | :--- |
+| `PLATANE.png` | 0.6978 | +39° | Coupable (> seuil 0.60) |
+| `BASILIC.png` | 0.3513 | +33° | Écarté |
+| `MUSCADE.png` | 0.3264 | +39° | Écarté |
+| `OLIVIER.png` | 0.3112 | +42° | Écarté |
+| `ACACIA.png` | 0.3112 | +39° | Écarté |
+| `ORANGER.png` | 0.3059 | +45° | Écarté |
+| `PEUPLIER.png` | 0.3007 | +12° | Écarté |
+| `CERISIER.png` | 0.2999 | +30° | Écarté |
+| `MIMOSA.png` | 0.2950 | +45° | Écarté |
+| `TAMARIN.png` | 0.2911 | +45° | Écarté |
+| `TILLEUL.png` | 0.2862 | +51° | Écarté |
+| `CANNELLE.png` | 0.2858 | +36° | Écarté |
+| `ANIS.png` | 0.2851 | +45° | Écarté |
+| `ERABLE.png` | 0.2821 | -9° | Écarté |
+| `MENTHE.png` | 0.2807 | +39° | Écarté |
+| `TULIPE.png` | 0.2793 | +21° | Écarté |
+| `PIMENT.png` | 0.2770 | +60° | Écarté |
+| `GINGEMBRE.png` | 0.2732 | +33° | Écarté |
+| `MELEZE.png` | 0.2710 | +42° | Écarté |
+| `NOISETTE.png` | 0.2706 | +27° | Écarté |
+| `BAMBOU.png` | 0.2671 | +30° | Écarté |
+| `PIVOINE.png` | 0.2656 | +51° | Écarté |
+| `VANILLE.png` | 0.2652 | +27° | Écarté |
+| `ORCHIDEE.png` | 0.2643 | +54° | Écarté |
+| `MYRTILLE.png` | 0.2626 | +42° | Écarté |
+| `NOYER.png` | 0.2615 | +9° | Écarté |
+| `FIGUIER.png` | 0.2590 | -6° | Écarté |
+| `COTON.png` | 0.2566 | +54° | Écarté |
+| `SEQUOIA.png` | 0.2525 | +12° | Écarté |
+| `CORIANDRE.png` | 0.2519 | +9° | Écarté |
+| `CUMIN.png` | 0.2513 | +18° | Écarté |
+| `ROMARIN.png` | 0.2505 | +33° | Écarté |
+| `LILAS.png` | 0.2498 | +6° | Écarté |
+| `EBENE.png` | 0.2473 | -15° | Écarté |
+| `SAPIN.png` | 0.2453 | +18° | Écarté |
+| `CYPRES.png` | 0.2429 | -12° | Écarté |
+| `AMANDE.png` | 0.2391 | -12° | Écarté |
+| `POIVRIER.png` | 0.2383 | +9° | Écarté |
+| `FRAMBOISE.png` | 0.2377 | +21° | Écarté |
+| `CHENE.png` | 0.2351 | -30° | Écarté |
+| `SAFRAN.png` | 0.2346 | -27° | Écarté |
+| `BOULEAU.png` | 0.2337 | +9° | Écarté |
+| `LAVANDE.png` | 0.2336 | +33° | Écarté |
+| `FUSAIN.png` | 0.2334 | +39° | Écarté |
+| `GLYCINE.png` | 0.2285 | +3° | Écarté |
+| `PECHER.png` | 0.2209 | +0° | Écarté |
+| `HETRE.png` | 0.2180 | -33° | Écarté |
+| `CITRON.png` | 0.2171 | +21° | Écarté |
+| `JASMIN.png` | 0.2088 | -9° | Écarté |

@@ -115,13 +115,19 @@ def annoter_correspondance(
     x, y = resultat.top_left
     w, h = resultat.taille_patch
     cv2.rectangle(img, (x, y), (x + w, y + h), (0, 0, 255), 3)
+
+    etiquette = f"score={resultat.score:.4f} ({resultat.angle:+d} deg)"
+    (tw, th), baseline = cv2.getTextSize(etiquette, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 2)
+    tx = max(4, min(x, img.shape[1] - tw - 12))
+    ty = max(th + 10, y - 8)
+    cv2.rectangle(img, (tx - 4, ty - th - 6), (tx + tw + 6, ty + baseline + 4), (0, 0, 255), -1)
     cv2.putText(
         img,
-        f"score={resultat.score:.3f} angle={resultat.angle}deg",
-        (x, max(24, y - 10)),
+        etiquette,
+        (tx, ty),
         cv2.FONT_HERSHEY_SIMPLEX,
-        0.7,
-        (0, 0, 255),
+        0.55,
+        (255, 255, 255),
         2,
     )
     sortie = Path(chemin_sortie)
